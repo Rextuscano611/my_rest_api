@@ -1,30 +1,10 @@
-from fastapi  import FastAPI
-from pydantic import BaseModel
+from fastapi import FastAPI
+from database import engine
+from models import Base
+from crud import router as crud_router
 
 app = FastAPI()
 
-class ToDo(BaseModel):
-    id : int
-    name : str
-    description : str
+Base.metadata.create_all(bind=engine)
 
-todos = []    
-     
-
-@app.get('/')
-def Show_Todos():
-    return todos 
-
-@app.post('/')
-def create_todo(todo: ToDo):
-    todos.append(todo)
-    return{"message":"Todo created successfully"}
-
-@app.put('/{todo_id}')
-def update_todo(todo_id: int, updated_todo = ToDo):
-    for i, todos in enumerate(todos):
-        if todos.id == todo_id:
-            todos[i] = updated_todo
-            return {"message": "your Todo Has been created"}
-
-    return {"message":"failed to update"}
+app.include_router(crud_router,prefix='/todo', tags=["Crud Router"])
